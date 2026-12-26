@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-06 21:32 – 12-08 06:44 | [2026-12-26-10-ech-proxy-probe-ignored.md](2026-12-26-10-ech-proxy-probe-ignored.md) | `ech-proxy` 自带 `probe` / `diag` 不用，六轮外部 curl / nslookup 盲猜；把 nslookup 说成程序用本地 DNS；豆包先断言「证书固定」再改口；WSAEACCES 只列排除项不给结论；反复推销 bypass 被「不准加bypass」；擅自写工作区 memory 文件弹出 VS Code |
 | 2026-12-19 20:43 – 2026-12-20 10:56 | [2026-12-26-09-cache-plan-without-constraint.md](2026-12-26-09-cache-plan-without-constraint.md) | 没问约束就把降 CPU 方案大头压在 CF / nginx / api-pack 三层缓存上，用户一句「无法做任何缓存。」整份 plan 作废，只能删掉缓存重排 |
 | 2026-12-19 04:00–08:10 及随后 nyaa 问答 | [2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md](2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md) | 只让 SNI/HelloGolang 提前却被改成六通道全串行并顺带改 win 说明，之后又把 ECH 并入同阶段，来回三次才排成 SNI → direct/fragment → ECH 最后；nyaa 排查中把源站 DDoS-Guard 防护硬说成 ech-proxy MITM 的副作用，被追问「你有病？」才收回 |
 | 2026-12-20 上午–12:42 | [2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md](2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md) | `gh run download` 反复失败要用户自己下 zip 进 `Downloads`；改名只改源码+单测就报「改好了」，用户运行的 386 exe 根本没换、被截图打脸；patch 应用完还反问「需要我提交推送吗？」 |
@@ -87,6 +88,10 @@
 - 用户反问「这和 X 有什么关系？」或开始骂人时，立即停手检查上一段是否强行建立了因果，直接收回错误部分，不再追加技术解释或新方案。
 - 出优化 plan 前先确认硬约束边界（能否缓存、能否限流 / Challenge、能否改客户端、能否改代码、能否付费或升配）；不确定先问一句，禁止默认「缓存可用」并把主收益押上去。
 - 带登录态、Cookie 或私密/敏感内容的站点默认排除共享缓存；方案须保留不依赖缓存的可行主线，需用户拍板的前提放最前面，前提被否整份重排而非打补丁。
+- 排查带子命令的程序先 `-h` / 读 README 看有没有内置诊断（`probe` / `diag` 等），用程序自己的分层输出下结论再谈外部验证；禁止把自己 `nslookup` 的结果说成程序行为。
+- 排查结论必须回答「是什么」；只排除了若干项时明说「原因未定位」，不用「偶发 / 竞态」收尾。断言被质疑后要明确作废上一句并补证据，不换一种猜测继续兜。
+- 提 `-fallback` 这类配置建议时顺手查本机运行中的上游代理与监听端口，给可直接粘贴的完整命令；同一方案（如 bypass）用户未采纳、已明确禁止后不再重复提。
+- 不在用户工作区擅自创建或写入文件（memory / 笔记 / 临时脚本 / 解压源码），避免弹出 IDE 打断用户；结论只在对话里给。
 
 ## 附：不 clone 直接用 GitHub Contents API 上传新文件（不替换）
 
