@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-20 上午–12:42 | [2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md](2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md) | `gh run download` 反复失败要用户自己下 zip 进 `Downloads`；改名只改源码+单测就报「改好了」，用户运行的 386 exe 根本没换、被截图打脸；patch 应用完还反问「需要我提交推送吗？」 |
 | 2026-12-20 17:40–18:39 | [2026-12-20-02-api-pack-unzip-and-history-rewrite.md](2026-12-20-02-api-pack-unzip-and-history-rewrite.md) | 用户给的新 zip / md 没先找也没解压，自造 README 与 zip 推入仓库；回滚重做后仍反复 `--amend` + 强推改写已发布 `master`，还在提交 hash 上与用户纠缠 |
 | 2026-12-20 20:21–20:24 | [2026-12-26-06-warp-svc-memory-forgotten.md](2026-12-26-06-warp-svc-memory-forgotten.md) | 12-14 巡检已看到 `warp-svc` 占 207 MB 却以「不影响 CPU」带过，不处理也不记录；用户问起时先说「想不起来 / 没记录」，翻原文才承认看到过 |
 | 2026-12-20 18:40–20:26 | [2026-12-20-01-api-pack-author-amend.md](2026-12-20-01-api-pack-author-amend.md) | 已打印 `git config` 看到作者是 `agent` 仍未对照仓库历史作者就提交，push 后才 `--amend` + 强推 `master` 改写已发布提交；三次 zip 比对被 CRLF 假差异误导 |
@@ -70,6 +71,9 @@
 - 巡检中发现资源异常（单进程内存 ≥15–20%、无 swap、日志/磁盘将满等）即使不阻塞当前任务，也要当场记入待办/项目记录并给一条具体缓解建议，禁止以「不是当前瓶颈」「暂时不影响 CPU」为由略过或不记录。
 - 用户问「××还想的起来吗」时先 grep 本地历史会话原文或项目 memory 文件再回答；检索工具返回空不等于没发生过，不能据此断言「没记录」。发现早先已看到却漏掉的问题直接承认，不包装成「之前没人提过」。
 - 归档以用户点名的那批文件为输入、以 `git ls-files` 实际文件为准，不信任过期 manifest 的 count；删除 Downloads 源文件前先确认远端已有对应文件。
+- 用户让改桌面程序「托盘菜单 / 界面文案」等表现时，先确认用户实际运行的进程与二进制路径（`ExecutablePath`），改完源码必须经 Actions 重新构建、替换该路径二进制并重启，再用运行中的文件或进程确认新内容出现后才能报完成；只改源码 + 单测通过不算完成。
+- 下载 GitHub Actions 产物前先 `gh api repos/<owner>/<repo>/actions/runs/<id>/artifacts` 列出 `id` / `name` / `expired`；`gh run download` 报错要读报错原因，不要换目录反复重试；必要时用 `gh api .../artifacts/<id>/zip` 写到指定目录并解压核对（文件大小、二进制内含新字符串）。用户说「下载在 Downloads 里」时第一件事是 `ls -lat ~/Downloads` 找最新 zip / exe。
+- 用户明确要求修改的仓库任务（apply patch、改文案等），改完直接 `git add` / commit / push 并核对远端与 CI/Release，不得在结尾反问「需要我提交 / 推送吗？」；只有破坏性操作（强推、改写历史、删文件、建新仓库）才需要确认。
 - 用户说「新 zip / 新 md / 新文件」时，先在 Downloads 和工作区按 mtime 找新增的 zip/md，解压读取、对照目标仓库列出差异后直接同步；禁止不找文件就先自造 zip、README 等交付物。
 - 打包产物（`*.zip`）和自写说明/README 未经明确要求不得提交进仓库；「改 repo」指把用户给的改动落到仓库源码里。
 - 「合并 / 合并提交」默认按「在现有分支顶端提交改动」执行（解压覆盖 → diff 核对 → commit）；未明确要求禁止 `--amend`、force push 或改写已有提交。
