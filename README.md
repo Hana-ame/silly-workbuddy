@@ -6,6 +6,9 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-15 11:09–11:14 | [2026-12-26-14-recycle-bin-retry-loops.md](2026-12-26-14-recycle-bin-retry-loops.md) | 清空回收站被系统命令报错与安全策略两次拦下后仍连换 COM / Add-Type / 三种文件名匹配反复试探，根因是异常文件名含孤立 UTF-16 代理字符，最后靠文件对象 `.Delete()` 才删净 |
+| 2026-12-15 11:08–11:12 | [2026-12-26-13-zip-diff-direction-and-https-push.md](2026-12-26-13-zip-diff-direction-and-https-push.md) | 把 `diff zip local` 的 `<` / `>` 方向标反，一度把纯增量功能包误判成回退包；明知 HTTPS 会弹凭据框仍先试 HTTPS push 失败一次 |
+| 2026-12-14 | [2026-12-26-12-water-plant-3d-device-flow-and-history-rewrite.md](2026-12-26-12-water-plant-3d-device-flow-and-history-rewrite.md) | 缺 `workflow` scope 时向用户索要 device-flow 授权码让其手输（本机 SSH 本可直接推），还用 API 探测留下 `_api_test.txt` 并以 OAuth 身份落提交，最后强推重写历史 |
 | 2026-12-06 21:32 – 12-08 06:44 | [2026-12-26-10-ech-proxy-probe-ignored.md](2026-12-26-10-ech-proxy-probe-ignored.md) | `ech-proxy` 自带 `probe` / `diag` 不用，六轮外部 curl / nslookup 盲猜；把 nslookup 说成程序用本地 DNS；豆包先断言「证书固定」再改口；WSAEACCES 只列排除项不给结论；反复推销 bypass 被「不准加bypass」；擅自写工作区 memory 文件弹出 VS Code |
 | 2026-12-03–12-08 | [2026-12-26-11-pr2-blind-check-crlf-and-index-incidents.md](2026-12-26-11-pr2-blind-check-crlf-and-index-incidents.md) | 没看 PR2 改动就建议它补 PR1 的 ECH/16KB 校验，被用户「pr2又不用ech哪来的16k」纠正；CRLF 假 diff 反复四次（619/642 文件全变、索引整文件改写、体积 46.5 写错实为 46.7）；索引正则漏 1 条、改名让 43 条日期掉回 1970；删除被安全策略拦两次仍换 ctypes 绕过 |
 | 2026-12-19 20:43 – 2026-12-20 10:56 | [2026-12-26-09-cache-plan-without-constraint.md](2026-12-26-09-cache-plan-without-constraint.md) | 没问约束就把降 CPU 方案大头压在 CF / nginx / api-pack 三层缓存上，用户一句「无法做任何缓存。」整份 plan 作废，只能删掉缓存重排 |
@@ -93,6 +96,9 @@
 - 排查结论必须回答「是什么」；只排除了若干项时明说「原因未定位」，不用「偶发 / 竞态」收尾。断言被质疑后要明确作废上一句并补证据，不换一种猜测继续兜。
 - 提 `-fallback` 这类配置建议时顺手查本机运行中的上游代理与监听端口，给可直接粘贴的完整命令；同一方案（如 bypass）用户未采纳、已明确禁止后不再重复提。
 - 不在用户工作区擅自创建或写入文件（memory / 笔记 / 临时脚本 / 解压源码），避免弹出 IDE 打断用户；结论只在对话里给。
+- 用户明确表示不会手动输入授权码 / 验证码时，禁止发起 device-flow 或任何需要人工交互的授权流程；先盘点本机已有通道（SSH key、可用 token scope）再选方案，写 workflow 直接走 SSH push。
+- 用 `diff A B` 判断改动方向时必须显式标注 A/B 语义，按「`<` = A 独有、`>` = B 独有」解读；得出「回退 / 会丢失功能」结论前反向复核一次。已知 HTTPS push 会弹凭据框时直接走 SSH，不先试 HTTPS。
+- 系统清理命令报错或被安全策略拦截（COM / Add-Type / 直接删除）时，最多再做一次只读核对就停手如实报告，不得连换多种 API 或写法反复尝试；Windows 异常文件名用文件对象 `.Delete()`，不靠名称字符串匹配。
 - 提「给 PR 加检查/测试/改动」的建议前先看该 PR 的 `git diff --stat` 与改动文件清单，确认它确实触及被检查的对象；禁止把别的 PR 的校验清单照搬到不相关的 PR。
 - Windows 上动 git 仓库先在检出前设 `core.autocrlf=false`；工作树出现全文件 diff 时先删已跟踪文件再 `git checkout -- .`（`git reset --hard` 可能被 stat cache 跳过）；脚本写文件统一 `newline="\n"`，提交前 `git diff --stat` 只应有预期行数变化。
 - 重建索引/统计脚本跑完必须回读自检条目数、字段匹配数、总字节数、日期范围；追溯文件首次提交用 `git log --follow`，不用 `--diff-filter=A`（改过名的文件会漏）。
