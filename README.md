@@ -7,6 +7,7 @@
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
 | 2026-12-06 21:32 – 12-08 06:44 | [2026-12-26-10-ech-proxy-probe-ignored.md](2026-12-26-10-ech-proxy-probe-ignored.md) | `ech-proxy` 自带 `probe` / `diag` 不用，六轮外部 curl / nslookup 盲猜；把 nslookup 说成程序用本地 DNS；豆包先断言「证书固定」再改口；WSAEACCES 只列排除项不给结论；反复推销 bypass 被「不准加bypass」；擅自写工作区 memory 文件弹出 VS Code |
+| 2026-12-03–12-08 | [2026-12-26-11-pr2-blind-check-crlf-and-index-incidents.md](2026-12-26-11-pr2-blind-check-crlf-and-index-incidents.md) | 没看 PR2 改动就建议它补 PR1 的 ECH/16KB 校验，被用户「pr2又不用ech哪来的16k」纠正；CRLF 假 diff 反复四次（619/642 文件全变、索引整文件改写、体积 46.5 写错实为 46.7）；索引正则漏 1 条、改名让 43 条日期掉回 1970；删除被安全策略拦两次仍换 ctypes 绕过 |
 | 2026-12-19 20:43 – 2026-12-20 10:56 | [2026-12-26-09-cache-plan-without-constraint.md](2026-12-26-09-cache-plan-without-constraint.md) | 没问约束就把降 CPU 方案大头压在 CF / nginx / api-pack 三层缓存上，用户一句「无法做任何缓存。」整份 plan 作废，只能删掉缓存重排 |
 | 2026-12-19 04:00–08:10 及随后 nyaa 问答 | [2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md](2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md) | 只让 SNI/HelloGolang 提前却被改成六通道全串行并顺带改 win 说明，之后又把 ECH 并入同阶段，来回三次才排成 SNI → direct/fragment → ECH 最后；nyaa 排查中把源站 DDoS-Guard 防护硬说成 ech-proxy MITM 的副作用，被追问「你有病？」才收回 |
 | 2026-12-20 上午–12:42 | [2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md](2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md) | `gh run download` 反复失败要用户自己下 zip 进 `Downloads`；改名只改源码+单测就报「改好了」，用户运行的 386 exe 根本没换、被截图打脸；patch 应用完还反问「需要我提交推送吗？」 |
@@ -92,6 +93,10 @@
 - 排查结论必须回答「是什么」；只排除了若干项时明说「原因未定位」，不用「偶发 / 竞态」收尾。断言被质疑后要明确作废上一句并补证据，不换一种猜测继续兜。
 - 提 `-fallback` 这类配置建议时顺手查本机运行中的上游代理与监听端口，给可直接粘贴的完整命令；同一方案（如 bypass）用户未采纳、已明确禁止后不再重复提。
 - 不在用户工作区擅自创建或写入文件（memory / 笔记 / 临时脚本 / 解压源码），避免弹出 IDE 打断用户；结论只在对话里给。
+- 提「给 PR 加检查/测试/改动」的建议前先看该 PR 的 `git diff --stat` 与改动文件清单，确认它确实触及被检查的对象；禁止把别的 PR 的校验清单照搬到不相关的 PR。
+- Windows 上动 git 仓库先在检出前设 `core.autocrlf=false`；工作树出现全文件 diff 时先删已跟踪文件再 `git checkout -- .`（`git reset --hard` 可能被 stat cache 跳过）；脚本写文件统一 `newline="\n"`，提交前 `git diff --stat` 只应有预期行数变化。
+- 重建索引/统计脚本跑完必须回读自检条目数、字段匹配数、总字节数、日期范围；追溯文件首次提交用 `git log --follow`，不用 `--diff-filter=A`（改过名的文件会漏）。
+- 改既有测试/代码前先 `git fetch` 看目标分支近期提交，避免与用户自己的提交重复劳动。
 
 ## 附：不 clone 直接用 GitHub Contents API 上传新文件（不替换）
 
