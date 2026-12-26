@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-19 20:43 – 2026-12-20 10:56 | [2026-12-26-09-cache-plan-without-constraint.md](2026-12-26-09-cache-plan-without-constraint.md) | 没问约束就把降 CPU 方案大头压在 CF / nginx / api-pack 三层缓存上，用户一句「无法做任何缓存。」整份 plan 作废，只能删掉缓存重排 |
 | 2026-12-19 04:00–08:10 及随后 nyaa 问答 | [2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md](2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md) | 只让 SNI/HelloGolang 提前却被改成六通道全串行并顺带改 win 说明，之后又把 ECH 并入同阶段，来回三次才排成 SNI → direct/fragment → ECH 最后；nyaa 排查中把源站 DDoS-Guard 防护硬说成 ech-proxy MITM 的副作用，被追问「你有病？」才收回 |
 | 2026-12-20 上午–12:42 | [2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md](2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md) | `gh run download` 反复失败要用户自己下 zip 进 `Downloads`；改名只改源码+单测就报「改好了」，用户运行的 386 exe 根本没换、被截图打脸；patch 应用完还反问「需要我提交推送吗？」 |
 | 2026-12-20 17:40–18:39 | [2026-12-20-02-api-pack-unzip-and-history-rewrite.md](2026-12-20-02-api-pack-unzip-and-history-rewrite.md) | 用户给的新 zip / md 没先找也没解压，自造 README 与 zip 推入仓库；回滚重做后仍反复 `--amend` + 强推改写已发布 `master`，还在提交 hash 上与用户纠缠 |
@@ -83,3 +84,5 @@
 - 多通道时序改动前先从已知机制列出硬约束（哪些通道带 `0xfe0d` 会触发 RST 连坐、哪些不能同阶段），再一次性排好阶段；禁止在「全串行」和「全塞同阶段」两个极端之间来回试。
 - 归因源站防护 / WAF / 证书异常时，只陈述实际观测（证书 Subject/SAN、状态码、响应体、probe 输出）；不得把原因推断成自己的代理架构（MITM、SNI 伪装、指纹）并写成定论，也不得替客户端的防护机制编造内部流程与处理方案。
 - 用户反问「这和 X 有什么关系？」或开始骂人时，立即停手检查上一段是否强行建立了因果，直接收回错误部分，不再追加技术解释或新方案。
+- 出优化 plan 前先确认硬约束边界（能否缓存、能否限流 / Challenge、能否改客户端、能否改代码、能否付费或升配）；不确定先问一句，禁止默认「缓存可用」并把主收益押上去。
+- 带登录态、Cookie 或私密/敏感内容的站点默认排除共享缓存；方案须保留不依赖缓存的可行主线，需用户拍板的前提放最前面，前提被否整份重排而非打补丁。
