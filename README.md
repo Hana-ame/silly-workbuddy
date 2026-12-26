@@ -17,6 +17,9 @@
 | 2026-12-24 21:16 – 2026-12-26 | [2026-12-26-02-ehviewer-upstream-merge.md](2026-12-26-02-ehviewer-upstream-merge.md) | 用补丁套 diff 冒充合并上游就打 1.8.14 tag；被质问后先缝历史不删 release；只合了上游 10 月 tag 漏掉 master 的 29 个提交；嫌克隆慢绕远路，blobless clone 其实只要 4.7 MB |
 | 2026-12-24 15:24–15:57 | [2026-12-26-03-tools-html-clone-and-pages.md](2026-12-26-03-tools-html-clone-and-pages.md) | 全量 clone 空等 21 分钟；差点用无父 root commit 抹掉 Tools 的 html 分支；切 Pages 后不触发构建 |
 | 2026-12-21 05:58–06:04 | [2026-12-26-04-atlas-push-ran-tests.md](2026-12-26-04-atlas-push-ran-tests.md) | 只是让 push 更新 zip，却擅自本地 `npm ci` 并跑 typecheck/测试，被用户「不要测。」打断 |
+| 2026-12-21 17:10–17:30 | [2026-12-21-02-html-archive-only-one-file.md](2026-12-21-02-html-archive-only-one-file.md) | 让归档新 HTML 只提交了最新一篇，同批 25 篇留给用户「如需一并归档请告知」 |
+| 2026-12-21 17:40 前后 | [2026-12-21-01-md-viewer-wrong-repo.md](2026-12-21-01-md-viewer-wrong-repo.md) | 找 md 阅读器翻错仓库，在 hana-ame.github.io 的 JS bundle 里盲搜，实际在 Tools 的 /Tools/ 路径 |
+| 2026-12-21 17:10–20:45 | [2026-12-21-03-patch-order-not-sequential.md](2026-12-21-03-patch-order-not-sequential.md) | 补丁没按时间顺序应用，15:46 的搁置到最后才补，靠用户追问才重放验证 |
 
 ## 共性规则
 
@@ -51,3 +54,6 @@
 - 简短拼音消息先按中文最简义理解（如 YUNXING = 运行），不当作账号名/专有名词去外部搜索。
 - 用户只说「push / 提交 / 更新 zip 到 repo」时，做完差异比对、覆盖、`git add`（只收源码类真实改动，排除 `dist/`、`node_modules/`、`*.zip` 等产物）、commit、push 即止；禁止擅自运行 `npm ci`、install、typecheck、test、build 或本地启动服务。
 - 仓库已有 CI 时验证一律交给远端（push 后看 `gh run list` / `gh run watch`），本地跑测试或构建必须先得到用户明确指令；不要用「先本地跑一遍才负责」替代用户真正要的交付。
+- 用户说「站点上有某个工具/页面」但没给路径时，先看站点首页导航或直接问一句 URL；GitHub Pages 可能是主仓库 + 其他仓库子路径拼起来的，不在压缩 bundle 里盲搜路由。
+- 收到「有新的同类文件，归档/提交」时先全量扫描、按内容哈希去重、把新增/重复/旧稿/排除项一次处理完再汇报，不只处理 mtime 最新的那一个，也不以「如需一并处理请告知范围」收尾。
+- 同仓库多份 patch 按文件时间升序逐份 `git apply`（冲突当场 `--3way` 处理或明确声明阻塞），不得跳过早的补丁先上后面的；汇报时给「时间 → 提交 → 改动」对照表，顺序与时间不一致要写明并用临时 worktree 按时间重放验证。
