@@ -13,6 +13,7 @@
 | 2026-12-25 16:43–17:20 | [2026-12-25-04-dbm-scans-and-placeholder-cleanup.md](2026-12-25-04-dbm-scans-and-placeholder-cleanup.md) | WLAN 已断仍连做多轮扫描并归为漏扫；把未证实断线原因指向用户操作；模糊「LL 开头」直接猜并弹 mstsc；清占位符连带删掉热点脚本与配置档；无权仍连续试提权；自检脚本吞错报假成功 |
 | 2026-12-26 00:50–13:26 | [2026-12-26-01-edge-cdp-chaos.md](2026-12-26-01-edge-cdp-chaos.md) | 发布走错平台回滚；没量大小称 222.8 MiB 目录为「小目录」；被拦后连换 API 删除；误判 profile 被改；把「用cdp上网」扩写成抓正文演示并反问用户 |
 | 2026-12-24 21:16 – 2026-12-26 | [2026-12-26-02-ehviewer-upstream-merge.md](2026-12-26-02-ehviewer-upstream-merge.md) | 用补丁套 diff 冒充合并上游就打 1.8.14 tag；被质问后先缝历史不删 release；只合了上游 10 月 tag 漏掉 master 的 29 个提交；嫌克隆慢绕远路，blobless clone 其实只要 4.7 MB |
+| 2026-12-24 15:24–15:57 | [2026-12-26-03-tools-html-clone-and-pages.md](2026-12-26-03-tools-html-clone-and-pages.md) | 全量 clone 空等 21 分钟；差点用无父 root commit 抹掉 Tools 的 html 分支；切 Pages 后不触发构建 |
 
 ## 共性规则
 
@@ -37,3 +38,7 @@
 - 清理「占位/残留」只动用户点名的那类对象；连带删脚本、配置档、日志前先列清单确认或留可恢复副本。
 - 已确认 `admin=False` 的会话不再试 `Verb RunAs` 提权或换工具绕删除限制；直接说明并给手动命令。
 - 临时自检脚本禁止 `-ErrorAction SilentlyContinue` 吞错后打印成功，必须回读真实状态确认。
+- 大仓库 clone 前先看 `gh api repos/<owner>/<repo> --jq .size` 与是否含大二进制；优先 `--depth=1 --filter=blob:none --no-checkout`，或直接走 GitHub Git Data API 建 tree/commit。进度停滞或过慢时 2 分钟内必须换方案，禁止连续空等 10 分钟以上。
+- 用 Git Data API 写分支前必须显式核对 `base_tree` 与 `parents`：无父 root commit 只能用于用户明确要求「从头新建」的新分支；对已有分支必须在现有 tree/commit 上叠加，禁止静默改写 ref 抹掉历史。
+- 用户说「换个方案」时先重新对齐目标分支与「增量 / 从零」语义，不沿用旧理解直接执行写操作。
+- 修改 GitHub Pages 分支后主动 `POST /repos/<owner>/<repo>/pages/builds` 触发构建，并核验线上实际内容（字节数或关键入口）后再报完成；构建未完成就如实标注未闭环。
