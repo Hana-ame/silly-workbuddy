@@ -28,6 +28,7 @@
 | 2026-12-21 17:40 前后 | [2026-12-21-01-md-viewer-wrong-repo.md](2026-12-21-01-md-viewer-wrong-repo.md) | 找 md 阅读器翻错仓库，在 hana-ame.github.io 的 JS bundle 里盲搜，实际在 Tools 的 /Tools/ 路径 |
 | 2026-12-21 17:10–20:45 | [2026-12-21-03-patch-order-not-sequential.md](2026-12-21-03-patch-order-not-sequential.md) | 补丁没按时间顺序应用，15:46 的搁置到最后才补，靠用户追问才重放验证 |
 | 2026-12-21 03:43 | [2026-12-26-05-pages-html-archive-stall.md](2026-12-26-05-pages-html-archive-stall.md) | 收到「push 到 hana-ame.github.io 再删除 HTML」后只 clone 并翻目录，没 push 也没删就中断、零回复；当天傍晚另一轮会话才归档完 |
+| 2026-12-20 07:02–09:14 | [2026-12-26-07-hourly-automation-zero-output.md](2026-12-26-07-hourly-automation-zero-output.md) | 整点生图自动化三轮全跳过、0 张产出：互斥清单只列 4 个 Google 锁，新增循环的锁从不补进规则；第三轮四个锁都过期该执行，却拿清单外的 `perchance_loop.lock` 继续跳过，也不上报规则过期 |
 
 ## 共性规则
 
@@ -115,3 +116,6 @@ python -c "import base64,json;print(json.dumps({'message':'add <desc>','content'
 - 一次 PUT 产生一个 commit；多文件要合为一个 commit 需走 Git Data API（create blob → create tree → create commit → update ref），仍须先检查目标是否已存在以保证不替换。
 - Contents API 单文件上限 100 MB（大文件走 Git Data API / LFS）；受保护分支会拒绝直推。
 - 全程不 clone、不占工作区、不留本地副本。
+- 周期自动化的跳过条件严格按任务书逐字写明的为准：列明的锁/条件都已不成立时就必须实际执行一轮，不得临时引入未写明的锁或凭预判（「额度大概用完了」）跳步。
+- 目录现状与任务书的清单类规则（锁文件、进程、端口）对不上、多出未列出的条目时，先上报差异并把规则改成不漂移的形式（`*_loop.lock` 通配或脚本动态生成），不在过期规则下照旧跳过。
+- 连续 2 轮以上零产出、或每轮都以「后台运行中」跳过时，必须明确报出「调度冲突、整点任务无法产出」并给出调整方案（错开时间/停掉其一/并入循环）；跳过记录不能当完成汇报，零交付要直说失败。
