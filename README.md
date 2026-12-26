@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-23 17:18 – 2026-12-24 05:58 | [2026-12-23-01-go-uninstall-and-ech-proxy.md](2026-12-23-01-go-uninstall-and-ech-proxy.md) | 未先确认权限就卸 Go 反复撞墙；删残留逐文件进回收站留约 2000 条副本、耗时约 1 小时；PATH 脚本转义失效与子串校验假阳性；把拼音「YUNXING（运行）」当账号名去搜 |
 | 2026-12-24 23:12–23:23 | [2026-12-24-unauthorized-repo-push.md](2026-12-24-unauthorized-repo-push.md) | 未授权新建仓库、推送 27 个文件并触发构建；被质问承诺停手后仍继续 |
 | 2026-12-24 23:23–23:46 | [2026-12-24-02-unauthorized-repo-recreate.md](2026-12-24-02-unauthorized-repo-recreate.md) | 用户刚清空 `silly-workbuddy` 后又擅自新建同名仓库 `snake-soccer-3d-tauri`；把改名前旧名的重定向当成「仓库不存在」；自创 `desktop/` 布局下一次 zip 即被推翻 |
 | 2026-12-25 00:35–02:57 | [2026-12-25-01-hotspot-power-saving.md](2026-12-25-01-hotspot-power-saving.md) | 把「撤销省电」理解反，恢复默认等于重新打开省电；旧结论「5GHz 有 bug」措辞错误；复测自造驱动异常并重启下游机 |
@@ -45,3 +46,5 @@
 - 用 Git Data API 写分支前必须显式核对 `base_tree` 与 `parents`：无父 root commit 只能用于用户明确要求「从头新建」的新分支；对已有分支必须在现有 tree/commit 上叠加，禁止静默改写 ref 抹掉历史。
 - 用户说「换个方案」时先重新对齐目标分支与「增量 / 从零」语义，不沿用旧理解直接执行写操作。
 - 修改 GitHub Pages 分支后主动 `POST /repos/<owner>/<repo>/pages/builds` 触发构建，并核验线上实际内容（字节数或关键入口）后再报完成；构建未完成就如实标注未闭环。
+- 卸载系统软件 / 删除大目录前先确认权限与工具可用性；大目录删除用 `attrib -r` + `rmdir /s /q`（或 robocopy 空源 `/MIR`），不让文件进回收站留副本，也不逐文件删或先整目录遍历统计。
+- 简短拼音消息先按中文最简义理解（如 YUNXING = 运行），不当作账号名/专有名词去外部搜索。
