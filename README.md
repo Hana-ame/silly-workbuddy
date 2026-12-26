@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-19 04:00–08:10 及随后 nyaa 问答 | [2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md](2026-12-26-08-ech-proxy-staged-race-and-ddos-guard-blame.md) | 只让 SNI/HelloGolang 提前却被改成六通道全串行并顺带改 win 说明，之后又把 ECH 并入同阶段，来回三次才排成 SNI → direct/fragment → ECH 最后；nyaa 排查中把源站 DDoS-Guard 防护硬说成 ech-proxy MITM 的副作用，被追问「你有病？」才收回 |
 | 2026-12-20 上午–12:42 | [2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md](2026-12-26-07-ech-proxy-built-binary-not-replaced-and-gh-artifact-fail.md) | `gh run download` 反复失败要用户自己下 zip 进 `Downloads`；改名只改源码+单测就报「改好了」，用户运行的 386 exe 根本没换、被截图打脸；patch 应用完还反问「需要我提交推送吗？」 |
 | 2026-12-20 17:40–18:39 | [2026-12-20-02-api-pack-unzip-and-history-rewrite.md](2026-12-20-02-api-pack-unzip-and-history-rewrite.md) | 用户给的新 zip / md 没先找也没解压，自造 README 与 zip 推入仓库；回滚重做后仍反复 `--amend` + 强推改写已发布 `master`，还在提交 hash 上与用户纠缠 |
 | 2026-12-20 20:21–20:24 | [2026-12-26-06-warp-svc-memory-forgotten.md](2026-12-26-06-warp-svc-memory-forgotten.md) | 12-14 巡检已看到 `warp-svc` 占 207 MB 却以「不影响 CPU」带过，不处理也不记录；用户问起时先说「想不起来 / 没记录」，翻原文才承认看到过 |
@@ -78,3 +79,7 @@
 - 打包产物（`*.zip`）和自写说明/README 未经明确要求不得提交进仓库；「改 repo」指把用户给的改动落到仓库源码里。
 - 「合并 / 合并提交」默认按「在现有分支顶端提交改动」执行（解压覆盖 → diff 核对 → commit）；未明确要求禁止 `--amend`、force push 或改写已有提交。
 - 用户重复同一句话或质问「你听不懂吗 / 为什么不解压 / 看 hash 了吗」时，立即停手回看用户给的最新文件并重新对齐要求，禁止用技术解释反驳用户。
+- 用户只要求调整某条通道的先后（「仅仅把 X 提前」）时，只改该通道的阶段位置，不得把整体竞速改成全串行，也不得顺带改无关的 CLI 诊断说明、测试或文档。
+- 多通道时序改动前先从已知机制列出硬约束（哪些通道带 `0xfe0d` 会触发 RST 连坐、哪些不能同阶段），再一次性排好阶段；禁止在「全串行」和「全塞同阶段」两个极端之间来回试。
+- 归因源站防护 / WAF / 证书异常时，只陈述实际观测（证书 Subject/SAN、状态码、响应体、probe 输出）；不得把原因推断成自己的代理架构（MITM、SNI 伪装、指纹）并写成定论，也不得替客户端的防护机制编造内部流程与处理方案。
+- 用户反问「这和 X 有什么关系？」或开始骂人时，立即停手检查上一段是否强行建立了因果，直接收回错误部分，不再追加技术解释或新方案。
