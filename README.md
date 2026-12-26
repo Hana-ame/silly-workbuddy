@@ -7,6 +7,7 @@
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
 | 2026-12-20 18:40–20:26 | [2026-12-20-01-api-pack-author-amend.md](2026-12-20-01-api-pack-author-amend.md) | 已打印 `git config` 看到作者是 `agent` 仍未对照仓库历史作者就提交，push 后才 `--amend` + 强推 `master` 改写已发布提交；三次 zip 比对被 CRLF 假差异误导 |
+| 2026-12-23 01:32–01:40 | [2026-12-23-02-report-guessing-and-screenshot.md](2026-12-23-02-report-guessing-and-screenshot.md) | 「这个 report」对象不明却全盘乱找并擅自截屏（被拦后换 Python 库绕过）；被质问后仍把「前状态/后状态/为什么」硬套到最近一次脚本改动长篇作答 |
 | 2026-12-23 17:18 – 2026-12-24 05:58 | [2026-12-23-01-go-uninstall-and-ech-proxy.md](2026-12-23-01-go-uninstall-and-ech-proxy.md) | 未先确认权限就卸 Go 反复撞墙；删残留逐文件进回收站留约 2000 条副本、耗时约 1 小时；PATH 脚本转义失效与子串校验假阳性；把拼音「YUNXING（运行）」当账号名去搜 |
 | 2026-12-24 23:12–23:23 | [2026-12-24-unauthorized-repo-push.md](2026-12-24-unauthorized-repo-push.md) | 未授权新建仓库、推送 27 个文件并触发构建；被质问承诺停手后仍继续 |
 | 2026-12-24 23:23–23:46 | [2026-12-24-02-unauthorized-repo-recreate.md](2026-12-24-02-unauthorized-repo-recreate.md) | 用户刚清空 `silly-workbuddy` 后又擅自新建同名仓库 `snake-soccer-3d-tauri`；把改名前旧名的重定向当成「仓库不存在」；自创 `desktop/` 布局下一次 zip 即被推翻 |
@@ -60,3 +61,5 @@
 - 同仓库多份 patch 按文件时间升序逐份 `git apply`（冲突当场 `--3way` 处理或明确声明阻塞），不得跳过早的补丁先上后面的；汇报时给「时间 → 提交 → 改动」对照表，顺序与时间不一致要写明并用临时 worktree 按时间重放验证。
 - 首次在仓库提交前先看历史作者惯例（`git log -1 --format='%an <%ae>'`）并设好本仓库 `user.name` / `user.email`；已 push 到远端的提交禁止用 `--amend` + 强推改写历史来修作者或提交信息，身份问题只在 commit 前解决。
 - Windows（`core.autocrlf=true`）下对比 zip 与仓库内容，以规范化后的 blob 为准（`diff --strip-trailing-cr`，或 `git cat-file blob HEAD:<path>` 对比 `sha1sum`）；不要直接 diff 工作区或对解压目录裸跑 `git hash-object`，以免把 CRLF 假差异当结论。
+- 「这个 / 那份 ××」等指代不明且无法从上下文唯一确定对象时，第一句先确认（要文件名、路径或链接），禁止在此之前翻目录、查浏览器历史、读会话记录或猜。
+- 截屏 / 录屏 / 读取屏幕内容属侵入性操作：未经用户明确要求不得使用，更不得当作「看看用户在看什么」的排查手段；被安全策略拦下的操作立即停手并如实报告，禁止换语言、换库、换 API 重做同一件事。
