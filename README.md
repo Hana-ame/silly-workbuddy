@@ -11,6 +11,7 @@
 | 2026-12-25 03:21–04:22 | [2026-12-25-02-wifi-probe-and-tuning.md](2026-12-25-02-wifi-probe-and-tuning.md) | 调优回答尾部大段乱码；把本机代理 502 当设备响应；无提权改静态 IP；正则写错重跑 |
 | 2026-12-25 16:00–16:22 | [2026-12-25-03-hotspot-afternoon-chaos.md](2026-12-25-03-hotspot-afternoon-chaos.md) | 用户在用 RDP 时反复停启热点/切 WLAN，把 RDP 会话踢掉；5G+5G 同频冲突与 WiFiDeviceOff 复发 |
 | 2026-12-26 00:50–13:26 | [2026-12-26-01-edge-cdp-chaos.md](2026-12-26-01-edge-cdp-chaos.md) | 发布走错平台回滚；没量大小称 222.8 MiB 目录为「小目录」；被拦后连换 API 删除；误判 profile 被改；把「用cdp上网」扩写成抓正文演示并反问用户 |
+| 2026-12-24 21:16 – 2026-12-26 | [2026-12-26-02-ehviewer-upstream-merge.md](2026-12-26-02-ehviewer-upstream-merge.md) | 用补丁套 diff 冒充合并上游就打 1.8.14 tag；被质问后先缝历史不删 release；只合了上游 10 月 tag 漏掉 master 的 29 个提交；嫌克隆慢绕远路，blobless clone 其实只要 4.7 MB |
 
 ## 共性规则
 
@@ -27,3 +28,5 @@
 - 描述目录/文件规模前先统计文件数与总字节数；判断「profile 被改 / 系统坏了」前补全证据链，禁止拿运行期正常值当异常证据。
 - 个人目录删除在获得确认后仍被安全策略拦截时立即停手并如实报告，不得连换 API 绕过，不得刷屏无关进程命令行。
 - 部署/域名改动先确认目标平台；依赖前置条件的长驻服务先验齐条件再启动，不反复空跑。
+- 判断「包含上游」以 `compare/<upstream>:<default_branch>...<fork>:<default_branch>` 的 `behind_by == 0` 为准，合并 tag ≠ 合并分支；禁止用套 diff / 造双亲 commit 伪造合并，发版纠错必须先删错误 release/tag 再真正合并、CI、打 tag。
+- 汇报「已完成」前双向核对 `ahead_by` / `behind_by` 与 release 指向的 SHA；clone 大时先试 `--filter=blob:none --no-checkout`，不绕过 git 原生合并。
