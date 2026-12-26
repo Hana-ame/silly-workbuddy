@@ -22,6 +22,7 @@
 | 2026-12-21 17:10–17:30 | [2026-12-21-02-html-archive-only-one-file.md](2026-12-21-02-html-archive-only-one-file.md) | 让归档新 HTML 只提交了最新一篇，同批 25 篇留给用户「如需一并归档请告知」 |
 | 2026-12-21 17:40 前后 | [2026-12-21-01-md-viewer-wrong-repo.md](2026-12-21-01-md-viewer-wrong-repo.md) | 找 md 阅读器翻错仓库，在 hana-ame.github.io 的 JS bundle 里盲搜，实际在 Tools 的 /Tools/ 路径 |
 | 2026-12-21 17:10–20:45 | [2026-12-21-03-patch-order-not-sequential.md](2026-12-21-03-patch-order-not-sequential.md) | 补丁没按时间顺序应用，15:46 的搁置到最后才补，靠用户追问才重放验证 |
+| 2026-12-21 03:43 | [2026-12-26-05-pages-html-archive-stall.md](2026-12-26-05-pages-html-archive-stall.md) | 收到「push 到 hana-ame.github.io 再删除 HTML」后只 clone 并翻目录，没 push 也没删就中断、零回复；当天傍晚另一轮会话才归档完 |
 
 ## 共性规则
 
@@ -63,3 +64,5 @@
 - Windows（`core.autocrlf=true`）下对比 zip 与仓库内容，以规范化后的 blob 为准（`diff --strip-trailing-cr`，或 `git cat-file blob HEAD:<path>` 对比 `sha1sum`）；不要直接 diff 工作区或对解压目录裸跑 `git hash-object`，以免把 CRLF 假差异当结论。
 - 「这个 / 那份 ××」等指代不明且无法从上下文唯一确定对象时，第一句先确认（要文件名、路径或链接），禁止在此之前翻目录、查浏览器历史、读会话记录或猜。
 - 截屏 / 录屏 / 读取屏幕内容属侵入性操作：未经用户明确要求不得使用，更不得当作「看看用户在看什么」的排查手段；被安全策略拦下的操作立即停手并如实报告，禁止换语言、换库、换 API 重做同一件事。
+- 收到明确的多步指令（「push 到 X 然后删除这些」）先列映射与步骤清单再直接执行；禁止只做 clone / ls / grep 等只读勘察就零回复中断，也禁止不做写操作就结束整轮。
+- 归档以用户点名的那批文件为输入、以 `git ls-files` 实际文件为准，不信任过期 manifest 的 count；删除 Downloads 源文件前先确认远端已有对应文件。
