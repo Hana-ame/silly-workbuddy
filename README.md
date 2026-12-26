@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-26 14:00–14:06 | [2026-12-26-15-gh-contents-api-inconsistent-application.md](2026-12-26-15-gh-contents-api-inconsistent-application.md) | 把「不替换」方案应用到已有 README 时未先报前提不成立，悄悄混用带 sha 更新与不带 sha 新建；被质问「实现竟然不一样」后先用哈希一致与技术等价辩解 |
 | 2026-12-15 11:09–11:14 | [2026-12-26-14-recycle-bin-retry-loops.md](2026-12-26-14-recycle-bin-retry-loops.md) | 清空回收站被系统命令报错与安全策略两次拦下后仍连换 COM / Add-Type / 三种文件名匹配反复试探，根因是异常文件名含孤立 UTF-16 代理字符，最后靠文件对象 `.Delete()` 才删净 |
 | 2026-12-15 11:08–11:12 | [2026-12-26-13-zip-diff-direction-and-https-push.md](2026-12-26-13-zip-diff-direction-and-https-push.md) | 把 `diff zip local` 的 `<` / `>` 方向标反，一度把纯增量功能包误判成回退包；明知 HTTPS 会弹凭据框仍先试 HTTPS push 失败一次 |
 | 2026-12-14 | [2026-12-26-12-water-plant-3d-device-flow-and-history-rewrite.md](2026-12-26-12-water-plant-3d-device-flow-and-history-rewrite.md) | 缺 `workflow` scope 时向用户索要 device-flow 授权码让其手输（本机 SSH 本可直接推），还用 API 探测留下 `_api_test.txt` 并以 OAuth 身份落提交，最后强推重写历史 |
@@ -103,6 +104,11 @@
 - Windows 上动 git 仓库先在检出前设 `core.autocrlf=false`；工作树出现全文件 diff 时先删已跟踪文件再 `git checkout -- .`（`git reset --hard` 可能被 stat cache 跳过）；脚本写文件统一 `newline="\n"`，提交前 `git diff --stat` 只应有预期行数变化。
 - 重建索引/统计脚本跑完必须回读自检条目数、字段匹配数、总字节数、日期范围；追溯文件首次提交用 `git log --follow`，不用 `--diff-filter=A`（改过名的文件会漏）。
 - 改既有测试/代码前先 `git fetch` 看目标分支近期提交，避免与用户自己的提交重复劳动。
+
+- 把「只新建 / 不替换 / 不覆盖」类方案应用到目标前先检查目标是否已存在；已存在即前提不成立，必须先说明并让用户选「更新已有文件」还是「新建另一个文件」，禁止静默切到带 sha 的更新分支。
+- 同一批文件因现状不同采用不同写入语义（更新 vs 新建、覆盖 vs 追加）时，动手前或汇报第一句点明差异，不得藏在表格细节里。
+- 用户质问「实现竟然不一样」时先对照原话检查是否偷换语义，直接收回偏差部分，不得先拿哈希一致、文档条款或技术等价反驳。
+- 用户用简称指代仓库而无精确匹配时先确认仓库名本身，再确认写入形式；文档给出示例命令时照示例执行或主动说明实现差异。
 
 ## 附：不 clone 直接用 GitHub Contents API 上传新文件（不替换）
 
