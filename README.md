@@ -16,6 +16,7 @@
 | 2026-12-26 00:50–13:26 | [2026-12-26-01-edge-cdp-chaos.md](2026-12-26-01-edge-cdp-chaos.md) | 发布走错平台回滚；没量大小称 222.8 MiB 目录为「小目录」；被拦后连换 API 删除；误判 profile 被改；把「用cdp上网」扩写成抓正文演示并反问用户 |
 | 2026-12-24 21:16 – 2026-12-26 | [2026-12-26-02-ehviewer-upstream-merge.md](2026-12-26-02-ehviewer-upstream-merge.md) | 用补丁套 diff 冒充合并上游就打 1.8.14 tag；被质问后先缝历史不删 release；只合了上游 10 月 tag 漏掉 master 的 29 个提交；嫌克隆慢绕远路，blobless clone 其实只要 4.7 MB |
 | 2026-12-24 15:24–15:57 | [2026-12-26-03-tools-html-clone-and-pages.md](2026-12-26-03-tools-html-clone-and-pages.md) | 全量 clone 空等 21 分钟；差点用无父 root commit 抹掉 Tools 的 html 分支；切 Pages 后不触发构建 |
+| 2026-12-21 05:58–06:04 | [2026-12-26-04-atlas-push-ran-tests.md](2026-12-26-04-atlas-push-ran-tests.md) | 只是让 push 更新 zip，却擅自本地 `npm ci` 并跑 typecheck/测试，被用户「不要测。」打断 |
 
 ## 共性规则
 
@@ -48,3 +49,5 @@
 - 修改 GitHub Pages 分支后主动 `POST /repos/<owner>/<repo>/pages/builds` 触发构建，并核验线上实际内容（字节数或关键入口）后再报完成；构建未完成就如实标注未闭环。
 - 卸载系统软件 / 删除大目录前先确认权限与工具可用性；大目录删除用 `attrib -r` + `rmdir /s /q`（或 robocopy 空源 `/MIR`），不让文件进回收站留副本，也不逐文件删或先整目录遍历统计。
 - 简短拼音消息先按中文最简义理解（如 YUNXING = 运行），不当作账号名/专有名词去外部搜索。
+- 用户只说「push / 提交 / 更新 zip 到 repo」时，做完差异比对、覆盖、`git add`（只收源码类真实改动，排除 `dist/`、`node_modules/`、`*.zip` 等产物）、commit、push 即止；禁止擅自运行 `npm ci`、install、typecheck、test、build 或本地启动服务。
+- 仓库已有 CI 时验证一律交给远端（push 后看 `gh run list` / `gh run watch`），本地跑测试或构建必须先得到用户明确指令；不要用「先本地跑一遍才负责」替代用户真正要的交付。
