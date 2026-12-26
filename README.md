@@ -6,6 +6,7 @@
 
 | 日期 | 记录 | 一句话概括 |
 |---|---|---|
+| 2026-12-26 19:19–19:27 | [2026-12-26-18-gemini-message-not-sent-and-blind-wait.md](2026-12-26-18-gemini-message-not-sent-and-blind-wait.md) | 重开 Gemini 标签后点发送没生效，568 字返工要求只留在 `.ql-editor` 输入框；`RESP []` 已提示无请求，却把草稿文本当已发消息、用整页 innerText 命中 marker 空等约 7 分钟 |
 | 2026-12-26 17:35–17:39 | [2026-12-26-16-asked-for-obvious-repo-target.md](2026-12-26-16-asked-for-obvious-repo-target.md) | 用户说「gh repo cdp 把用到的cdp都上传上去」，上下文已唯一指向 cdp-scripts 且默认不得新建仓库，却弹选项问「新建 cdp 还是传到 cdp-scripts」，被骂「这也要问？」 |
 | 2026-12-26 17:09–17:25 | [2026-12-26-16-round-meaning-and-gemini-check.md](2026-12-26-16-round-meaning-and-gemini-check.md) | 把「完整检查 3 轮」擅自解释成发 3 条主题不同的核对消息而非 3 遍独立全量复查，还在只要求核对时自行推 main 并强推移动已发布 tag；被判「完全错误」 |
 | 2026-12-26 14:00–14:06 | [2026-12-26-15-gh-contents-api-inconsistent-application.md](2026-12-26-15-gh-contents-api-inconsistent-application.md) | 把「不替换」方案应用到已有 README 时未先报前提不成立，悄悄混用带 sha 更新与不带 sha 新建；被质问「实现竟然不一样」后先用哈希一致与技术等价辩解 |
@@ -150,3 +151,4 @@ python -c "import base64,json;print(json.dumps({'message':'add <desc>','content'
 - 连续 2 轮以上零产出、或每轮都以「后台运行中」跳过时，必须明确报出「调度冲突、整点任务无法产出」并给出调整方案（错开时间/停掉其一/并入循环）；跳过记录不能当完成汇报，零交付要直说失败。
 
 - 排查下载或页面内容时禁止用 CDP Browser.setDownloadBehavior / Page.setDownloadBehavior 修改用户浏览器全局下载目录；确需修改必须在同一脚本 finally 恢复为默认或原 Downloads 路径并确认 downloadProgress=completed。用户报「突然全都失败」时先把故障起点与自己最近改动的全局状态对齐，优先自查，不得先甩锅登录态/代理/磁盘；下载 canceled 必须查明原因，不得用「可能被策略挡住」含糊收尾。
+- 通过 CDP 向 Gemini 提交消息后必须同时确认 `.ql-editor` 已清空、对话流新增该用户消息、捕获到 batchexecute 200 或「正在深入思考」，三者缺一即判发送失败并重发；禁止用整页 `innerText` 匹配草稿文本当已发送证据，等待判据只取最后一条已提交用户消息之后的对话流；点击发送后 `RESP []` 直接视为未发送，连续多轮无状态变化立即停手回查前提，不得空等至超时。
